@@ -5,6 +5,7 @@ in vec4 fPosEye;
 in vec2 fTexCoords;
 
 out vec4 fColor;
+vec3 surfaceColor;
 
 //lighting
 uniform	vec3 lightDir;
@@ -34,11 +35,15 @@ uniform int renderMode;
 
 vec3 getSurfaceNormal() {
     if (renderMode == 5) {
+        // Calculam doua directii de aa lungul fetei triunghiului
         vec3 dx = dFdx(fPosEye.xyz);
         vec3 dy = dFdy(fPosEye.xyz);
+
+        // Produsul vectorial da normala fetei
         return normalize(cross(dx, dy));
     }
 
+    // Pentru celelalte moduri folosim normala interpolata
     return normalize(fNormal);
 }
 
@@ -47,13 +52,13 @@ void computeLightComponents()
 	vec3 cameraPosEye = vec3(0.0f);//in eye coordinates, the viewer is situated at the origin
 	
 	//transform normal
-	vec3 normalEye = normalize(fNormal);	
+	vec3 normalEye = getSurfaceNormal();
 	
 	//compute light direction
 	vec3 lightDirN = normalize(lightDir);
 	
 	//compute view direction 
-	vec3 viewDirN = normalize(cameraPosEye - fPosEye.xyz);
+	vec3 viewDirN = normalize(cameraPosEye - fPosEye.xyz); //normala pt directia de la fragment spre sursa de lumina.
 		
 	//compute ambient light
 	ambient = ambientStrength * lightColor;
@@ -96,11 +101,19 @@ void main()
 {
 	computeLightComponents();
 	
-	vec3 baseColor = vec3(0.9f, 0.35f, 0.0f);//orange
-	
-	ambient *= texture(diffuseTexture, fTexCoords).rgb;
-	diffuse *= texture(diffuseTexture, fTexCoords).rgb;
-	specular *= texture(specularTexture, fTexCoords).rgb;
+	if (renderMode == 3) {
+    // In modul solid, suprafata este gri si fara luciu
+    surfaceColor = vec3(0.55);
+    specular = vec3(0.0);
+} else {
+    // In celelalte moduri, luam culoarea si luciul din texturi.
+    surfaceColor = texture(diffuseTexture, fTexCoords).rgb;
+    specular *= texture(specularTexture, fTexCoords).rgb;
+}
+
+// Aplicam culoarea suprafetei la lumina ambientala si difuza.
+ambient *= surfaceColor;
+diffuse *= surfaceColor;
 
 float shadow = computeShadow();
 vec3 color = min(ambient + (1.0 - shadow) * (diffuse + specular), 1.0);
@@ -109,7 +122,7 @@ vec3 color = min(ambient + (1.0 - shadow) * (diffuse + specular), 1.0);
     if (lampsOn) {
         vec3 warmLight = vec3(1.0, 0.75, 0.40);
         vec3 surfaceColor = texture(diffuseTexture, fTexCoords).rgb;
-        vec3 normal = normalize(fNormal);
+        vec3 normal = getSurfaceNormal();
         mat4 modelView = view * model;
 
         for (int i = 0; i < 3; ++i) {
@@ -132,7 +145,7 @@ vec3 color = min(ambient + (1.0 - shadow) * (diffuse + specular), 1.0);
             color = warmLight;
         }
     }
-    vec3 surfaceColor = texture(diffuseTexture, fTexCoords).rgb;
+  
 
     if (renderMode == 3) {
         surfaceColor = vec3(0.55);

@@ -115,18 +115,18 @@ struct Obstacle {
 
 // Coordonatele sunt (x, z).
 const Obstacle obstacles[] = {
-    {{-7.75f, -2.92f}, {-2.85f, -2.28f}}, // bordura lungă
-    {{-4.48f, -0.03f}, {-1.82f,  1.13f}}, // platforma joasă
-    {{ 4.40f,  3.96f}, { 7.30f,  4.54f}}, // bordura scurtă
-    {{ 2.52f, -1.15f}, { 7.18f, -0.95f}}, // bara principală
-    {{-7.63f,  3.63f}, {-3.97f,  3.83f}}, // bara joasă
-    {{-7.45f, -6.56f}, {-5.35f, -6.06f}}, // banca din stânga
+    {{-7.75f, -2.92f}, {-2.85f, -2.28f}}, // bordura lunga
+    {{-4.48f, -0.03f}, {-1.82f,  1.13f}}, // platforma joasa
+    {{ 4.40f,  3.96f}, { 7.30f,  4.54f}}, // bordura scurta
+    {{ 2.52f, -1.15f}, { 7.18f, -0.95f}}, // bara principala
+    {{-7.63f,  3.63f}, {-3.97f,  3.83f}}, // bara joasa
+    {{-7.45f, -6.56f}, {-5.35f, -6.06f}}, // banca din stanga
     {{ 4.70f, -6.59f}, { 6.80f, -6.09f}}, // banca din dreapta
     {{-11.08f, -7.45f}, {11.08f, -7.01f}}, // zidul din spate
     {{10.70f, -7.23f}, {10.80f, -0.55f}},  // gardul lateral
-{{-9.40f, -6.55f}, {-9.00f, -6.15f}}, // stâlpul din stânga
-{{ 8.70f, -6.75f}, { 9.10f, -6.35f}}, // stâlpul din dreapta
-{{ 9.82f,  4.30f}, {10.22f,  4.70f}}, // stâlpul din față
+{{-9.40f, -6.55f}, {-9.00f, -6.15f}}, // stalpul din stanga
+{{ 8.70f, -6.75f}, { 9.10f, -6.35f}}, // stalpul din dreapta
+{{ 9.82f,  4.30f}, {10.22f,  4.70f}}, // stalpul din fata
 {{-10.63f,  -9.23f}, {-10.17f, -8.77f}}, // copacul 1
 {{ -4.50f, -10.05f}, { -4.10f, -9.65f}}, // copacul 2
 {{  2.36f, -10.39f}, {  2.84f, -9.91f}}, // copacul 3
@@ -140,7 +140,7 @@ gps::SkyBox mySkyBox;
 gps::Shader skyboxShader;
 
 bool collides(const glm::vec3& position) {
-    constexpr float cameraRadius = 0.22f;
+    const float cameraRadius = 0.22f;
     const glm::vec2 center(position.x, position.z);
 
     for (const Obstacle& obstacle : obstacles) {
@@ -226,14 +226,11 @@ void keyboardCallback(GLFWwindow *window, int key, int scancode, int action, int
             sitting = false;
         } else {
             const glm::mat4 parkModel = getParkModelMatrix();
-
             const glm::vec3 position = myCamera.getPosition();
-            const glm::mat3 parkRotation = glm::mat3(glm::rotate(
-                glm::mat4(1.0f), glm::radians(angleY), glm::vec3(0.0f, 1.0f, 0.0f)
-            ));
+            //calculeaza pozitia bancilor pe harta si dupa calculeaza pozitia mea daca distanta e mai mica de 1/7
+            //atunci ma pot aseza
 
             for (const glm::vec3& benchSeat : benchSeats) {
-
                 const glm::vec3 seat = glm::vec3(parkModel * glm::vec4(benchSeat, 1.0f));
                 const glm::vec2 offset(position.x - seat.x, position.z - seat.z);
                 if (glm::length(offset) <= 1.7f) {
@@ -503,7 +500,7 @@ void initFBO() {
 
 glm::mat4 computeLightSpaceTrMatrix() {
     const glm::vec3 direction = glm::normalize(glm::mat3(lightRotation) * lightDir);
-
+    //contruieste matricea cu care scena este proiectata din perspectiva luminii
     const glm::mat4 lightView = glm::lookAt(
         direction * 35.0f,
         glm::vec3(0.0f),
@@ -543,7 +540,7 @@ void renderScene() {
     );
     const glm::mat4 lightSpaceMatrix = computeLightSpaceTrMatrix();
 
-    // Pasul 1 draw din perspectiva luminii.
+    // Pasul 1 draw din perspectiva luminii
     glViewport(0, 0, SHADOW_WIDTH, SHADOW_HEIGHT);
     glBindFramebuffer(GL_FRAMEBUFFER, shadowMapFBO);
     glClear(GL_DEPTH_BUFFER_BIT);

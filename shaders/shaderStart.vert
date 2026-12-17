@@ -20,13 +20,15 @@ uniform bool windOn;
 uniform float windTime;
 
 vec3 applyWind(vec3 position, vec2 texCoords) {
-
+// un balans pe x
+// info ul despre texturi are 8 coloane si 8 randuri
+// convert coordonatele UV in indici de cell
     ivec2 tile = ivec2(texCoords * 8.0);
     int materialIndex = tile.x + (7 - tile.y) * 8;
-
+//ivec e pentru numere intregi i de la int si de la x si y
   if (windOn && materialIndex >= 21 && materialIndex <= 25) {
         float height = smoothstep(2.2, 5.0, position.y);
-        float sway = sin(windTime * 1.8 + position.x * 0.35);
+        float sway = sin(windTime * 1.8 + position.x * 0.35); //balansarea intre -1 si 1
         position.x += sway * height * 0.18;
     }
 
