@@ -79,16 +79,18 @@ in vec4 fragPosLightSpace;
 uniform sampler2D shadowMap;
 
 float computeShadow() {
+    // Impartim la w pentru a obtine coordonatele proiectate dinspre lumina
     vec3 coords = fragPosLightSpace.xyz / fragPosLightSpace.w;
-    coords = coords * 0.5 + 0.5;
+
+    coords = coords * 0.5 + 0.5; // Transformam coordonatele din [-1, 1] in [0, 1] pentru harta de adancime
 
     if (coords.z > 1.0) {
         return 0.0;
     }
 
     float closestDepth = texture(shadowMap, coords.xy).r;
-    float alignment = dot(normalize(fNormal), normalize(lightDir));
-    float bias = max(0.002 * (1.0 - alignment), 0.0005);
+    float alignment = dot(normalize(fNormal), normalize(lightDir));//cosinusul unghiului dintre normala suprafetei si directia spre lumina
+    float bias = max(0.002 * (1.0 - alignment), 0.0005);//avem o tolenranta mai mare cand cade oblic, si val minima reduce auto umbrirea din erorile de precize
 
     if (coords.z - bias > closestDepth) {
         return 1.0;

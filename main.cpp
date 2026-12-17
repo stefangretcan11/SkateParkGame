@@ -144,7 +144,7 @@ bool collides(const glm::vec3& position) {
     const glm::vec2 center(position.x, position.z);
 
     for (const Obstacle& obstacle : obstacles) {
-        const glm::vec2 closest = glm::clamp(center, obstacle.min, obstacle.max);
+        const glm::vec2 closest = glm::clamp(center, obstacle.min, obstacle.max);// ia valoarea intre minim si maxim din cele 3,adica la mijloc
         const glm::vec2 offset = center - closest;
 
         if (glm::dot(offset, offset) < cameraRadius * cameraRadius) {
